@@ -6,8 +6,9 @@ let
   );
   apiHostname = "api.fortune-pies-${instanceId}.localhost";
 in {
-  packages = with pkgs; [ 
+  packages = with pkgs; [
     sqlx-cli xh git prek convco mdformat shfmt shellcheck
+    gnupg pass fzf zstd
   ];
 
   scripts.fmt.exec = "bash ${config.devenv.root}/scripts/quality.sh fmt";
@@ -21,11 +22,14 @@ in {
   services.postgres.enable = true;
   services.postgres.initialDatabases = [
     { name = "prediction_pies"; }
+    { name = "fortune_pies_restore"; }
   ];
   services.postgres.listen_addresses = "127.0.0.1";
   services.postgres.port = 5432;
 
   env.DATABASE_URL = "postgresql://${builtins.getEnv "USER"}@127.0.0.1:${toString config.env.PGPORT}/prediction_pies";
+  env.PGDATABASE = "prediction_pies";
+  env.RESTORE_DB = "fortune_pies_restore";
 
   processes.api.ports.http.allocate = 3000;
   processes.api.env.PORT = toString config.processes.api.ports.http.value;
@@ -36,7 +40,7 @@ in {
   };
 
   processes.api = {
-    exec = "cargo run";
+    exec = "secretspec run --profile development -- cargo run";
     after = [ "app:migrate" ];
   };
 }

@@ -10,3 +10,8 @@ devenv.local.yaml
 # Added by cargo
 
 /target
+
+# Database backups (encrypted archives must never be committed)
+backups/
+
+lab*
